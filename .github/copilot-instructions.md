@@ -251,7 +251,7 @@ FastAPI app with `lifespan` context that initialises all singletons at startup.
 
 | Constructor arg | Default | Purpose |
 |---|---|---|
-| `model` | `"llama-3.1-8b-instant"` | Groq model used for rewriting |
+| `model` | `"openai/gpt-oss-20b"` | Groq model used for rewriting |
 
 | Method | Returns | Fallback |
 |---|---|---|
@@ -356,8 +356,8 @@ If `model` is `None`, defaults from `_DEFAULT_MODELS` dict are used:
 
 | Provider | Default model |
 |---|---|
-| `groq` | `llama-3.1-8b-instant` |
-| `gemini` | `gemini-1.5-flash` |
+| `groq` | `openai/gpt-oss-20b` |
+| `gemini` | `gemini-3-flash-preview` |
 | `cohere` | `command-r` |
 | `mistral` | `mistral-small-latest` |
 | `openai` | `gpt-4o-mini` |

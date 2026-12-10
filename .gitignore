@@ -49,3 +49,10 @@ logs/
 
 # Docker
 docker-compose.override.yml
+
+.env.dev-auth
+.docker-ports.env
+.venv
+
+# RAGAS evaluation runs
+evaluation/results/
