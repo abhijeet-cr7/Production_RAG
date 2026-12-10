@@ -1074,7 +1074,14 @@ async def query(
     return response
 
 
-def _answer_query(request: QueryRequest, principal: Principal) -> tuple[QueryResponse, dict]:
+def _answer_query(
+    request: QueryRequest, principal: Principal, contexts_out: list[str] | None = None
+) -> tuple[QueryResponse, dict]:
+    """Run the online pipeline for *principal*.
+
+    *contexts_out*, when given, receives the text of the chunks the final answer
+    was generated from. Evaluation uses it; the HTTP response never carries chunk text.
+    """
     policy = _policy_for(principal)
 
     # Declined before any retrieval or model call: documents can tell you what a
@@ -1166,6 +1173,9 @@ def _answer_query(request: QueryRequest, principal: Principal) -> tuple[QueryRes
             reason=web_denied,
             resource="web_search",
         )
+
+    if contexts_out is not None:
+        contexts_out.extend(str(c.get("text", "")) for c in included)
 
     metadata_used = [r.get("metadata", {}) for r in reranked]
 

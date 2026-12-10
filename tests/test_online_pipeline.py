@@ -224,6 +224,17 @@ class TestLLMRouter:
         assert client_cls.call_args_list[1].kwargs["provider"] == "gemini"
 
 
+class TestQueryRewriter:
+    @pytest.mark.parametrize("reply", ["", "   \n"])
+    def test_empty_rewrite_falls_back_to_the_original_query(self, reply):
+        # A reasoning model that exhausts its token budget replies with nothing;
+        # retrieving on "" would return arbitrary chunks.
+        from online_pipeline.query_rewrite.rewriter import QueryRewriter
+
+        with patch.object(QueryRewriter, "_call_llm", return_value=reply):
+            assert QueryRewriter().rewrite("What is this document about?") == "What is this document about?"
+
+
 # ── TavilyWebSearch ──────────────────────────────────────────────────────────
 
 class TestTavilyWebSearch:

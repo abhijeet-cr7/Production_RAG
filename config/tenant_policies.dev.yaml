@@ -11,3 +11,4 @@ tenants:
     max_classification: 3
     require_verified_sources: false
     ungrounded_answer_policy: warn
+    numeric_mismatch_policy: warn   # show the answer with a figures_unverified warning instead of withholding it

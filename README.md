@@ -145,6 +145,28 @@ pytest tests/ -q          # about 930 tests, roughly 80 seconds
 
 Many of them build hostile files on the fly (PDFs with JavaScript or decompression bombs, DOCX with macros or XXE, SSRF targets) and run them through the real sandbox.
 
+## Evaluation (RAGAS)
+
+`evaluation/run_ragas.py` runs a question set through the real query pipeline in-process (same retrieval, reranking, grading and tenant policy as `POST /query`), captures each answer and the chunks it was generated from, and scores them with [RAGAS](https://docs.ragas.io) using a Groq model as the judge.
+
+```bash
+pip install -r requirements-eval.txt                       # ragas + judge/embedding wrappers (not in the API image)
+# index the sample corpus as the evaluation tenant ("dev" when AUTH_MODE=disabled), e.g.
+curl -X POST localhost:8000/ingest -H "Authorization: Bearer $TOKEN" \
+  -F "files=@evaluation/datasets/sample_corpus.txt" -F acl_public=true
+python -m evaluation.run_ragas --no-web --min faithfulness=0.8 --min context_recall=0.7
+```
+
+| Metric | Measures | Needs `reference` |
+|---|---|---|
+| `faithfulness` | Share of the answer's claims supported by the retrieved contexts (hallucination) | no |
+| `answer_relevancy` | How directly the answer addresses the question | no |
+| `context_precision` | Whether the relevant chunks are ranked above irrelevant ones | yes |
+| `context_recall` | Whether the retrieved chunks contain everything the reference answer needs | yes |
+| `factual_correctness` | Claim-level F1 of the answer against the reference (opt-in via `--metrics`) | yes |
+
+Datasets are JSONL lines of `{"id", "question", "reference", "source_in"}` (only `question` is required; reference metrics are skipped if any line lacks one). Each run writes `responses.jsonl`, `scores.jsonl` and `summary.json` to `evaluation/results/<timestamp>/`; the summary also reports the pipeline's own signals (grounded rate, verification pass rate, web-search rate, mean generation attempts) for comparison. Re-score without re-querying with `--responses <file>`; query as another tenant with `--tenant/--groups/--clearance`. Any `--min` threshold that is not met exits 1, so the command can gate CI.
+
 ## Maintenance scripts
 
 ```bash
@@ -186,6 +208,7 @@ vector_db/                 Qdrant client
 scripts/                   docker-up.sh, make_dev_token.py, verify_audit_chain.py, backfill_acl.py, purge_expired.py
 frontend/                  React UI (+ nginx.conf, Dockerfile)
 docs/plans/                the design plan this was built from
+evaluation/                RAGAS evaluation runner + sample dataset/corpus
 tests/
 Dockerfile  docker-compose.yml  .env.example
 ```

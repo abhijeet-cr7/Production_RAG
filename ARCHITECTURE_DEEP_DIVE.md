@@ -844,6 +844,10 @@ These are deliberate boundaries or things not yet built, stated so nobody relies
 - **Backward compatibility**: documents without tables chunk byte-identically to before.
 - **Mutation checks**: for each phase a protection was deliberately broken, one at a time (≈70 mutants), and the suite had to fail. Doing this found real bugs, among them a path-traversal in the raw store (tenant id `..`), a verifier that was sign-blind, month-name matching that swallowed `decreased 1.8%`, and a "to … from" detector that could not span a decimal point.
 
+### Answer-quality evaluation (RAGAS)
+
+The grader and verifier judge one answer at a time while serving it; they say nothing about quality across a question set. `python -m evaluation.run_ragas` does that offline: it runs a JSONL dataset through `_answer_query` in-process (its `contexts_out` argument captures the text of the chunks the final answer was generated from — the HTTP response never carries chunk text) and scores the results with RAGAS `faithfulness`, `answer_relevancy`, `context_precision` and `context_recall` (optionally `factual_correctness`), with a Groq model as judge. The summary sets these beside the pipeline's own grounded/verification/web-search rates, so disagreement between the in-line grader and RAGAS faithfulness is visible. `--min metric=value` turns it into a regression gate. Install with `pip install -r requirements-eval.txt`; see the README for usage.
+
 ---
 
 ## Why This Architecture?

@@ -1,0 +1,6 @@
+# Offline evaluation (RAGAS) — not needed by the API or the Docker image.
+#   pip install -r requirements-eval.txt
+-r requirements.txt
+ragas>=0.2.15,<0.5
+langchain-groq>=0.2.0         # Groq chat model as the RAGAS judge
+langchain-huggingface>=0.1.0  # sentence-transformers embeddings for answer_relevancy

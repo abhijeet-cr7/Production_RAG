@@ -20,21 +20,27 @@ ALIASES = {
 RUNTIME_ONLY = {"python-multipart", "uvicorn"}
 
 
-def declared() -> set[str]:
+# Offline tooling with its own requirements file, kept out of the runtime image.
+EVAL_DIRS = {"evaluation"}
+
+
+def declared(filename: str = "requirements.txt") -> set[str]:
     names = set()
-    for line in (ROOT / "requirements.txt").read_text().splitlines():
+    for line in (ROOT / filename).read_text().splitlines():
         line = line.strip()
-        if line and not line.startswith("#"):
+        if line and not line.startswith(("#", "-r")):
             names.add(re.split(r"[<>=\[ ;#]", line)[0].lower().replace("_", "-"))
     return names
 
 
-def third_party_imports() -> dict[str, str]:
+def third_party_imports(*, evaluation: bool = False) -> dict[str, str]:
     local = {p.name for p in ROOT.iterdir() if p.is_dir()}
     found: dict[str, str] = {}
     for path in ROOT.rglob("*.py"):
         parts = set(path.relative_to(ROOT).parts)
         if parts & {".venv", "node_modules", "tests", "frontend"}:
+            continue
+        if bool(parts & EVAL_DIRS) != evaluation:
             continue
         for node in ast.walk(ast.parse(path.read_text())):
             if isinstance(node, ast.Import):
@@ -56,6 +62,15 @@ def test_every_third_party_import_is_in_requirements_txt():
         if ALIASES.get(name, name).lower().replace("_", "-") not in reqs
     }
     assert not missing, f"imported but not in requirements.txt: {missing}"
+
+
+def test_every_evaluation_import_is_in_requirements_eval_txt():
+    reqs = declared() | declared("requirements-eval.txt")
+    missing = {
+        name: where for name, where in third_party_imports(evaluation=True).items()
+        if ALIASES.get(name, name).lower().replace("_", "-") not in reqs
+    }
+    assert not missing, f"imported but not in requirements-eval.txt: {missing}"
 
 
 def test_runtime_only_dependencies_are_declared():

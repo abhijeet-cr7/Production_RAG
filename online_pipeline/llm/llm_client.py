@@ -46,7 +46,7 @@ class LLMClient:
     # Provider → recommended free model
     _DEFAULT_MODELS: dict[str, str] = {
         "groq": "openai/gpt-oss-20b",     # free tier at console.groq.com (llama-3.1-8b-instant was decommissioned)
-        "gemini": "gemini-1.5-flash",       # free tier at aistudio.google.com
+        "gemini": "gemini-3-flash-preview",  # free tier at aistudio.google.com (1.5/2.5 retired for new keys)
         "cohere": "command-r",              # free tier at dashboard.cohere.com
         "mistral": "mistral-small-latest",  # free tier at console.mistral.ai
         "openai": "gpt-4o-mini",

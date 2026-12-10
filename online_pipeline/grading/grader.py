@@ -62,7 +62,9 @@ class GenerationGrader:
             provider=provider,
             model=model or None,
             temperature=0.0,
-            max_tokens=256,
+            # Reasoning models spend output tokens thinking first; at 256 gpt-oss-20b
+            # returned an empty verdict on realistic contexts.
+            max_tokens=1024,
         )
 
     def grade(self, query: str, context: str, answer: str) -> GradeResult:

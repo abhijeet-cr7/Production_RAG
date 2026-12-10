@@ -113,7 +113,7 @@ class LLMRouter:
                 provider=settings.query_rewrite_provider,
                 model=settings.query_rewrite_model,
                 temperature=0.0,
-                max_tokens=256,
+                max_tokens=1024,  # reasoning models think before replying; see QueryRewriter
             )
 
         provider = settings.answer_generation_provider

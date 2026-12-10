@@ -39,10 +39,14 @@ class QueryRewriter:
             Rewritten query string (or the original on failure).
         """
         try:
-            return self._call_llm(query)
+            rewritten = self._call_llm(query).strip()
         except Exception as exc:  # noqa: BLE001
             logger.warning("Query rewrite failed (%s); using original.", exc)
             return query
+        if not rewritten:
+            logger.warning("Query rewrite returned nothing; using original.")
+            return query
+        return rewritten
 
     def _call_llm(self, query: str) -> str:
         from online_pipeline.llm.llm_client import LLMClient
@@ -51,6 +55,8 @@ class QueryRewriter:
             provider=self.provider,
             model=self.model,
             temperature=0.0,
-            max_tokens=256,
+            # Reasoning models (gpt-oss, Gemini 3) spend output tokens thinking first;
+            # a tight cap leaves an empty reply.
+            max_tokens=1024,
         )
         return client.complete(_SYSTEM_PROMPT, query)
